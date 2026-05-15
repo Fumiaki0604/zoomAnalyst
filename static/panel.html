@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom アナリスト</title>
+  <link rel="stylesheet" href="/static/panel.css">
+</head>
+<body>
+  <header>
+    <span class="app-title">Zoom アナリスト</span>
+    <div class="status-row">
+      <div class="status-dot" id="status-dot"></div>
+      <span class="status-text" id="status-text">接続中...</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- 左: 状況 + 文字起こし -->
+    <div class="left-panel">
+      <div class="section-label">現在の状況</div>
+      <div class="situation-card">
+        <div class="situation-meta">
+          <span class="tag" id="topic-tag">議題: -</span>
+          <span class="tag mood" id="mood-tag">雰囲気: -</span>
+        </div>
+        <div class="situation-summary" id="situation-summary">分析結果がここに表示されます。</div>
+      </div>
+
+      <div class="section-label">録音・パイプライン状態</div>
+      <div class="rec-status-card">
+        <div class="rec-row">
+          <div class="rec-item">
+            <div class="rec-dot" id="rec-dot"></div>
+            <span class="rec-label">録音</span>
+            <span class="rec-value" id="rec-state">待機中</span>
+          </div>
+          <div class="rec-item">
+            <span class="rec-label">チャンク</span>
+            <span class="rec-value mono" id="rec-chunks">0</span>
+          </div>
+          <div class="rec-item">
+            <span class="rec-label">最終受信</span>
+            <span class="rec-value mono" id="rec-last">--</span>
+          </div>
+        </div>
+        <div class="rec-row">
+          <div class="rec-item">
+            <span class="rec-label">STT</span>
+            <span class="rec-value" id="rec-stt">準備中</span>
+          </div>
+          <div class="rec-item">
+            <span class="rec-label">バッファ</span>
+            <span class="rec-value mono" id="rec-buf">0文字</span>
+          </div>
+          <div class="rec-item">
+            <span class="rec-label">次の分析</span>
+            <span class="rec-value mono" id="rec-next">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">文字起こし（直近）</div>
+      <div class="transcript-wrapper">
+        <div class="transcript-text" id="transcript-text">音声を受信するとここに表示されます。</div>
+      </div>
+    </div>
+
+    <!-- 右: キーポイント -->
+    <div class="right-panel">
+      <div class="section-label">キーポイント</div>
+      <div class="keypoints-wrapper">
+        <div id="keypoints-list">
+          <div class="empty-state">分析結果がここに表示されます。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="spinner" id="spinner"></div>
+    <span class="updated-at" id="updated-at">-</span>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary" onclick="triggerAnalyze()">今すぐ分析</button>
+  </footer>
+
+  <script src="/static/panel.js"></script>
+</body>
+</html>
