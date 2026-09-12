@@ -152,6 +152,123 @@ async function triggerAnalyze() {
 }
 
 // ---------------------------------------------------------------------------
+// 要約モーダル
+// ---------------------------------------------------------------------------
+
+function openModal(title, loadingText) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('summary-body').innerHTML = `<div class="summary-loading">${loadingText}</div>`;
+  document.getElementById('modal-saved').textContent = '';
+  document.getElementById('summary-modal').style.display = 'flex';
+}
+
+async function triggerSummary() {
+  openModal('会議要約', '要約を生成中...');
+  try {
+    const res = await fetch('/api/summary', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'error') {
+      document.getElementById('summary-body').innerHTML =
+        `<div class="summary-error">${esc(data.message)}</div>`;
+      return;
+    }
+    renderSummary(data.result);
+    document.getElementById('modal-saved').textContent = `保存: ${data.saved_to}`;
+  } catch (e) {
+    document.getElementById('summary-body').innerHTML =
+      '<div class="summary-error">エラーが発生しました。サーバーログを確認してください。</div>';
+  }
+}
+
+async function triggerImpression() {
+  openModal('セミナー感想', '感想を生成中...');
+  try {
+    const res = await fetch('/api/impression', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'error') {
+      document.getElementById('summary-body').innerHTML =
+        `<div class="summary-error">${esc(data.message)}</div>`;
+      return;
+    }
+    renderImpression(data.result);
+    document.getElementById('modal-saved').textContent = `保存: ${data.saved_to}`;
+  } catch (e) {
+    document.getElementById('summary-body').innerHTML =
+      '<div class="summary-error">エラーが発生しました。サーバーログを確認してください。</div>';
+  }
+}
+
+function renderImpression(r) {
+  let html = `<div class="sum-section">
+    <div class="sum-label">全体的な感想</div>
+    <div class="sum-text">${esc(r.overall)}</div>
+  </div>`;
+
+  if (r.highlights && r.highlights.length) {
+    html += `<div class="sum-section">
+      <div class="sum-label">印象に残った点</div>
+      <ul class="sum-list">${r.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if (r.learnings && r.learnings.length) {
+    html += `<div class="sum-section">
+      <div class="sum-label">学びと気づき</div>
+      <ul class="sum-list learning">${r.learnings.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if (r.questions && r.questions.length) {
+    html += `<div class="sum-section">
+      <div class="sum-label">疑問・深掘りしたい点</div>
+      <ul class="sum-list question">${r.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  html += `<div class="sum-meta">生成: ${esc(r.generated_at)}</div>`;
+  document.getElementById('summary-body').innerHTML = html;
+}
+
+function renderSummary(r) {
+  let html = `<div class="sum-section">
+    <div class="sum-label">概要</div>
+    <div class="sum-text">${esc(r.overview)}</div>
+  </div>`;
+
+  if (r.decisions && r.decisions.length) {
+    html += `<div class="sum-section">
+      <div class="sum-label">決定事項</div>
+      <ul class="sum-list">${r.decisions.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if (r.action_items && r.action_items.length) {
+    html += `<div class="sum-section">
+      <div class="sum-label">アクションアイテム</div>
+      <ul class="sum-list action">${r.action_items.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if (r.next_steps) {
+    html += `<div class="sum-section">
+      <div class="sum-label">次のステップ</div>
+      <div class="sum-text">${esc(r.next_steps)}</div>
+    </div>`;
+  }
+
+  html += `<div class="sum-meta">生成: ${esc(r.generated_at)}</div>`;
+  document.getElementById('summary-body').innerHTML = html;
+}
+
+function closeModal() {
+  document.getElementById('summary-modal').style.display = 'none';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('summary-modal')) closeModal();
+}
+
+// ---------------------------------------------------------------------------
 // 起動
 // ---------------------------------------------------------------------------
 

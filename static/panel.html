@@ -81,8 +81,25 @@
     <div class="spinner" id="spinner"></div>
     <span class="updated-at" id="updated-at">-</span>
     <div style="flex:1"></div>
+    <button class="btn btn-impression" onclick="triggerImpression()">感想を出力</button>
+    <button class="btn btn-summary" onclick="triggerSummary()">要約を出力</button>
     <button class="btn btn-primary" onclick="triggerAnalyze()">今すぐ分析</button>
   </footer>
+
+  <!-- 共用モーダル -->
+  <div class="modal-overlay" id="summary-modal" style="display:none" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modal-title">会議要約</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="summary-body"></div>
+      <div class="modal-footer">
+        <span class="modal-saved" id="modal-saved"></span>
+        <button class="btn btn-primary" onclick="closeModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/panel.js"></script>
 </body>

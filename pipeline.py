@@ -124,3 +124,59 @@ def run_pipeline(transcript: str) -> dict:
         for _, updates in event.items():
             final.update(updates)
     return final.get("analysis_result", {})
+
+
+# ---------------------------------------------------------------------------
+# 要約パイプライン
+# ---------------------------------------------------------------------------
+
+class SummaryOutput(BaseModel):
+    """会議全体の要約エージェントの出力。"""
+    overview: str = Field(description="会議全体の概要（4〜6文）")
+    decisions: list[str] = Field(description="決定事項のリスト（なければ空リスト）")
+    action_items: list[str] = Field(description="アクションアイテムのリスト（担当者が判明している場合は記載、なければ空リスト）")
+    next_steps: str = Field(description="次のステップや今後の課題（2〜3文、不明な場合は空文字）")
+
+
+class ImpressionOutput(BaseModel):
+    """セミナー全体の感想エージェントの出力。"""
+    overall: str = Field(description="セミナー全体を通じた感想（4〜6文、参加者の視点で一人称的に記述）")
+    highlights: list[str] = Field(description="特に印象に残った発言・内容・事例（最大5件）")
+    learnings: list[str] = Field(description="このセミナーから得た学びや気づき（最大5件）")
+    questions: list[str] = Field(description="疑問に思ったこと・今後深掘りしたい点（最大3件、なければ空リスト）")
+
+
+def run_impression_pipeline(transcript: str) -> dict:
+    """文字起こし全文からセミナー感想を生成して返す。"""
+    import time
+    print("  [感想] セミナー全体の感想を生成中...")
+    llm = _llm().with_structured_output(ImpressionOutput)
+    text = _truncate(transcript, max_chars=12000)
+    result: ImpressionOutput = llm.invoke(
+        "以下はZoomセミナーの文字起こしです。セミナー参加者として感想を日本語で記述してください。\n\n" + text
+    )
+    return {
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "overall": result.overall,
+        "highlights": result.highlights,
+        "learnings": result.learnings,
+        "questions": result.questions,
+    }
+
+
+def run_summary_pipeline(transcript: str) -> dict:
+    """文字起こし全文から会議要約を生成して返す。"""
+    import time
+    print("  [要約] 会議全体を要約中...")
+    llm = _llm().with_structured_output(SummaryOutput)
+    text = _truncate(transcript, max_chars=12000)
+    result: SummaryOutput = llm.invoke(
+        "以下はZoom会議の文字起こしです。会議全体を日本語で要約してください。\n\n" + text
+    )
+    return {
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "overview": result.overview,
+        "decisions": result.decisions,
+        "action_items": result.action_items,
+        "next_steps": result.next_steps,
+    }

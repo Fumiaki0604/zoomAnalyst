@@ -20,7 +20,7 @@ if sys.platform == "win32":
 from capture import find_cable_output, list_input_devices, capture_loop
 from transcriber import TranscriptBuffer, transcribe_loop
 from pipeline import run_pipeline
-from ws_server import app as server_app, enqueue_broadcast, analyze_event
+from ws_server import app as server_app, enqueue_broadcast, analyze_event, set_buffer
 
 import uvicorn
 
@@ -137,6 +137,7 @@ def main() -> None:
 
     audio_queue: queue.Queue = queue.Queue(maxsize=4)
     buffer = TranscriptBuffer()
+    set_buffer(buffer)
     stop_event = threading.Event()
     _status: dict = {
         "capturing": False,
